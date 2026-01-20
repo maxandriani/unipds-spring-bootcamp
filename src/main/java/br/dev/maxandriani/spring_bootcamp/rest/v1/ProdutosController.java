@@ -6,9 +6,11 @@ import org.springframework.web.bind.annotation.RestController;
 import br.dev.maxandriani.spring_bootcamp.produtos.CreateUpdateProductBody;
 import br.dev.maxandriani.spring_bootcamp.produtos.ProdutoResponse;
 
+import java.net.URI;
 import java.util.ArrayList;
 import java.util.List;
 
+import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
@@ -38,33 +40,39 @@ public class ProdutosController {
     }
 
     @PostMapping()
-    public ProdutoResponse createProduto(@RequestBody CreateUpdateProductBody body) {
-        PRODUTOS.add(new ProdutoResponse(NEXT_ID++, body.nome(), body.preco()));
+    public ResponseEntity<ProdutoResponse> createProduto(@RequestBody CreateUpdateProductBody body) {
+        var novoProduto = new ProdutoResponse(NEXT_ID++, body.nome(), body.preco());
+        PRODUTOS.add(novoProduto);
         
-        return PRODUTOS.getLast();
+        return ResponseEntity.created(URI.create("/v1/produtos/" + novoProduto.id())).body(novoProduto);
     }
 
     @GetMapping("{productId}")
-    public ProdutoResponse getProdutoById(@PathVariable Long productId) {
+    public ResponseEntity<ProdutoResponse> getProdutoById(@PathVariable Long productId) {
         return PRODUTOS.stream()
             .filter(produto -> produto.id().equals(productId))
+            .map(p -> ResponseEntity.ok(p))
             .findFirst()
-            .orElseThrow(() -> new RuntimeException("Produto não encontrado"));
+            .orElse(ResponseEntity.notFound().build());
     }
 
     @PutMapping("{productId}")
-    public ProdutoResponse updateProdutoById(@PathVariable Long productId, @RequestBody CreateUpdateProductBody body) {
+    public ResponseEntity<ProdutoResponse> updateProdutoById(@PathVariable Long productId, @RequestBody CreateUpdateProductBody body) {
         var entity = PRODUTOS.stream()
             .filter(produto -> produto.id().equals(productId))
             .findFirst()
-            .orElseThrow(() -> new RuntimeException("Produto não encontrado"));
+            .orElseThrow(null);
+
+        if (entity == null) {
+            return ResponseEntity.notFound().build();
+        }
 
         var updatedEntity = new ProdutoResponse(entity.id(), body.nome(), body.preco());
 
         PRODUTOS.remove(entity);
         PRODUTOS.add(updatedEntity);    
         
-        return updatedEntity;
+        return ResponseEntity.ok(updatedEntity);
     }
 
     @DeleteMapping("{productId}")

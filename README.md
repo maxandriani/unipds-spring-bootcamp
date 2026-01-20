@@ -18,7 +18,7 @@ This is a simple Spring Boot application demonstrating REST API development with
 
 ## Project Structure
 
-```
+``` text
 spring-bootcamp/
 ├── src/
 │   ├── main/
@@ -67,15 +67,18 @@ The application will start on the default port 8080.
 Returns a personalized greeting message.
 
 **Parameters:**
+
 - `param` (required): The name to greet
 
 **Example Request:**
+
 ```bash
 curl "http://localhost:8080/v1/hello?param=World"
 ```
 
 **Example Response:**
-```
+
+``` text
 Hello World!
 ```
 
