@@ -1,10 +1,11 @@
 package br.dev.maxandriani.spring_bootcamp.rest.v1;
 
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
 
-import br.dev.maxandriani.spring_bootcamp.produtos.CreateUpdateProductBody;
-import br.dev.maxandriani.spring_bootcamp.produtos.ProdutoResponse;
+import br.dev.maxandriani.spring_bootcamp.services.produtos.CreateUpdateProductBody;
+import br.dev.maxandriani.spring_bootcamp.services.produtos.ProdutoResponse;
 
 import java.net.URI;
 import java.util.ArrayList;
@@ -40,6 +41,7 @@ public class ProdutosController {
     }
 
     @PostMapping()
+    @ResponseStatus(code = org.springframework.http.HttpStatus.CREATED)
     public ResponseEntity<ProdutoResponse> createProduto(@RequestBody CreateUpdateProductBody body) {
         var novoProduto = new ProdutoResponse(NEXT_ID++, body.nome(), body.preco());
         PRODUTOS.add(novoProduto);
